@@ -1,0 +1,30 @@
+{
+  "language": "en",
+  "steps": [
+    {
+      "key": "events",
+      "tool": "create-database",
+      "args": {
+        "parent": {
+          "page_id": "{{root}}"
+        },
+        "title": "Google Calendar",
+        "schema": "CREATE TABLE (\"Name\" TITLE, \"Account\" SELECT COMMENT 'Which Google calendar the event is in. Empty means your first calendar. Change it to move the event (events with guests stay where they are).', \"When\" DATE, \"Location\" RICH_TEXT, \"Notes\" RICH_TEXT, \"Status\" SELECT('Confirmed':green, 'Tentative':yellow, 'Cancelled':red) COMMENT 'Set to Cancelled to delete the event in Google Calendar. If you organize it, it is cancelled for every guest.', \"Repeats\" CHECKBOX COMMENT 'This event is one meeting of a repeating series in Google', \"Add Google Meet\" CHECKBOX COMMENT 'Tick to have Google make a Meet link for this event', \"Meet link\" URL COMMENT 'Filled in from Google. Do not edit.', \"Google link\" URL, \"Google ID\" RICH_TEXT COMMENT 'Set by the sync. Do not edit.', \"Sync check\" RICH_TEXT COMMENT 'Set by the sync. Do not edit.')"
+      }
+    },
+    {
+      "key": "calendar",
+      "tool": "create-view",
+      "args": {
+        "database_id": "{{events.id}}",
+        "data_source_id": "{{events.data_source_id}}",
+        "name": "Calendar",
+        "type": "calendar",
+        "configure": "CALENDAR BY \"When\"\nHIDE \"Google ID\", \"Sync check\"",
+        "position": {
+          "type": "start"
+        }
+      }
+    }
+  ]
+}

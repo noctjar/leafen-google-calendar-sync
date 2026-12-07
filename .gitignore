@@ -1,0 +1,8 @@
+# macOS
+.DS_Store
+._*
+
+# Build output: `leafen app build .` makes these. Packages go on GitHub releases.
+*.leafenapp
+workers/*.wasm
+worker/worker

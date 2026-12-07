@@ -1,0 +1,234 @@
+{
+  "schema": 1,
+  "id": "work.vrtsolutions.gcal-sync",
+  "slug": "google-calendar-sync",
+  "version": "0.4.2",
+  "minLeafen": "0.7.0",
+  "name": {
+    "en": "Google Calendar Sync"
+  },
+  "description": {
+    "en": "Two-way sync between your Google calendars (up to 5 Google accounts) and a private Leafen calendar database, every 5 minutes. Changes made in Leafen reach Google and your guests' calendars: read \"Good to know\" on the app's page first."
+  },
+  "developer": {
+    "name": "Vincent Termini",
+    "url": "https://github.com/noctjar/leafen-google-calendar-sync"
+  },
+  "license": "Apache-2.0",
+  "icon": "ui/icon.svg",
+  "category": "connectors",
+  "tags": [
+    "calendar",
+    "google",
+    "sync"
+  ],
+  "surfaces": {
+    "fullPage": {
+      "entry": "ui/index.html"
+    },
+    "sidePanel": {
+      "entry": "ui/panel.html"
+    }
+  },
+  "personAccess": "content",
+  "data": [
+    {
+      "key": "events",
+      "file": "data/events.json",
+      "perPerson": true
+    }
+  ],
+  "network": {
+    "relay": [
+      {
+        "url": "https://oauth2.googleapis.com/token"
+      },
+      {
+        "url": "https://www.googleapis.com/calendar/v3/",
+        "oauth": [
+          "google",
+          "google2",
+          "google3",
+          "google4",
+          "google5"
+        ]
+      }
+    ],
+    "oauth": [
+      {
+        "key": "google",
+        "owner": "person",
+        "authorizeUrl": "https://accounts.google.com/o/oauth2/v2/auth",
+        "tokenUrl": "https://oauth2.googleapis.com/token",
+        "scopes": [
+          "https://www.googleapis.com/auth/calendar.events",
+          "https://www.googleapis.com/auth/calendar.calendarlist.readonly"
+        ],
+        "authorizeParams": {
+          "access_type": "offline",
+          "prompt": "consent"
+        }
+      },
+      {
+        "key": "google2",
+        "owner": "person",
+        "authorizeUrl": "https://accounts.google.com/o/oauth2/v2/auth",
+        "tokenUrl": "https://oauth2.googleapis.com/token",
+        "scopes": [
+          "https://www.googleapis.com/auth/calendar.events",
+          "https://www.googleapis.com/auth/calendar.calendarlist.readonly"
+        ],
+        "authorizeParams": {
+          "access_type": "offline",
+          "prompt": "consent"
+        }
+      },
+      {
+        "key": "google3",
+        "owner": "person",
+        "authorizeUrl": "https://accounts.google.com/o/oauth2/v2/auth",
+        "tokenUrl": "https://oauth2.googleapis.com/token",
+        "scopes": [
+          "https://www.googleapis.com/auth/calendar.events",
+          "https://www.googleapis.com/auth/calendar.calendarlist.readonly"
+        ],
+        "authorizeParams": {
+          "access_type": "offline",
+          "prompt": "consent"
+        }
+      },
+      {
+        "key": "google4",
+        "owner": "person",
+        "authorizeUrl": "https://accounts.google.com/o/oauth2/v2/auth",
+        "tokenUrl": "https://oauth2.googleapis.com/token",
+        "scopes": [
+          "https://www.googleapis.com/auth/calendar.events",
+          "https://www.googleapis.com/auth/calendar.calendarlist.readonly"
+        ],
+        "authorizeParams": {
+          "access_type": "offline",
+          "prompt": "consent"
+        }
+      },
+      {
+        "key": "google5",
+        "owner": "person",
+        "authorizeUrl": "https://accounts.google.com/o/oauth2/v2/auth",
+        "tokenUrl": "https://oauth2.googleapis.com/token",
+        "scopes": [
+          "https://www.googleapis.com/auth/calendar.events",
+          "https://www.googleapis.com/auth/calendar.calendarlist.readonly"
+        ],
+        "authorizeParams": {
+          "access_type": "offline",
+          "prompt": "consent"
+        }
+      }
+    ]
+  },
+  "workers": [
+    {
+      "name": "sync",
+      "module": "workers/main.wasm",
+      "functions": [
+        "sync",
+        "syncNow",
+        "calendars",
+        "status"
+      ],
+      "timeoutSeconds": 60,
+      "memoryMb": 128
+    }
+  ],
+  "schedules": [
+    {
+      "key": "every-5-minutes",
+      "name": {
+        "en": "Sync with Google Calendar every 5 minutes"
+      },
+      "cron": "*/5 * * * *",
+      "worker": "sync",
+      "function": "sync",
+      "perPerson": true
+    }
+  ],
+  "actions": [
+    {
+      "key": "syncNow",
+      "name": {
+        "en": "Sync now"
+      },
+      "description": {
+        "en": "Syncs the person's Google calendars and their Leafen calendar database right away, in both directions."
+      },
+      "input": {
+        "type": "object",
+        "additionalProperties": false
+      },
+      "runAs": "person",
+      "worker": "sync",
+      "function": "syncNow",
+      "risk": "medium",
+      "externalEffect": true,
+      "tool": true
+    },
+    {
+      "key": "calendars",
+      "name": {
+        "en": "List my Google calendars"
+      },
+      "description": {
+        "en": "The Google calendars the person can write to through one of their Google sign-ins, so they can add one to sync."
+      },
+      "input": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "login": {
+            "type": "string",
+            "enum": [
+              "google",
+              "google2",
+              "google3",
+              "google4",
+              "google5"
+            ]
+          }
+        }
+      },
+      "runAs": "person",
+      "worker": "sync",
+      "function": "calendars",
+      "risk": "low",
+      "tool": false
+    },
+    {
+      "key": "status",
+      "name": {
+        "en": "Sync status"
+      },
+      "description": {
+        "en": "When the person's calendar last synced, what changed, and the last problem, if any."
+      },
+      "input": {
+        "type": "object",
+        "additionalProperties": false
+      },
+      "runAs": "person",
+      "worker": "sync",
+      "function": "status",
+      "risk": "low",
+      "tool": true
+    }
+  ],
+  "notifications": true,
+  "agent": {
+    "summary": {
+      "en": "Keeps the person's Google Calendar and their Leafen \"Google Calendar\" database in sync."
+    },
+    "instructions": {
+      "en": "To add or change a calendar event, edit a row in the person's \"Google Calendar\" database, then call syncNow. Changes reach Google and the guests' calendars, without emailing guests. The row's Account picks the Google calendar; leave it empty for the person's first calendar, and change it to move an event (events with guests are never moved). Each meeting of a repeating event is its own row; changing one changes only that meeting. To delete an event in Google, set the row's Status to Cancelled: if the person organizes it, that cancels it for every guest, so ask first. Never trash a row to delete an event."
+    }
+  }
+}
