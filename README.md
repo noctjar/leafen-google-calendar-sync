@@ -69,7 +69,7 @@ You do these steps one time for the whole server.
 4. On the consent screen, add these two scopes:
    - `https://www.googleapis.com/auth/calendar.events`
    - `https://www.googleapis.com/auth/calendar.calendarlist.readonly`
-5. If the app is in "Testing" mode, add each person who will use it as a test user.
+5. If the app is in "Testing" mode, add each person who will use it as a test user. In "Testing", Google ends each sign-in after 7 days, and people must press "Connect Google" again each week. To stop that, press "Publish app" on the consent screen. Until Google verifies the app, people see an "unverified app" warning when they sign in.
 6. Open "Credentials", press "Create credentials", and pick "OAuth client ID".
 7. Pick "Web application" as the type.
 8. Leave this page open. You add the return address in step 3 below.
