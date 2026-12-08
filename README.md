@@ -69,7 +69,10 @@ You do these steps one time for the whole server.
 4. On the consent screen, add these two scopes:
    - `https://www.googleapis.com/auth/calendar.events`
    - `https://www.googleapis.com/auth/calendar.calendarlist.readonly`
-5. If the app is in "Testing" mode, add each person who will use it as a test user. In "Testing", Google ends each sign-in after 7 days, and people must press "Connect Google" again each week. To stop that, press "Publish app" on the consent screen. Until Google verifies the app, people see an "unverified app" warning when they sign in.
+5. If the app is in "Testing" mode, add each person who will use it as a test user. In "Testing", Google ends each sign-in after 7 days, and people must press "Connect Google" again each week. To avoid the 7-day limit, use one of these ([Google's rules](https://support.google.com/cloud/answer/15549945)):
+   - **Internal** user type, if you have Google Workspace or Cloud Identity. Only people in your organization can sign in. Google shows no warning.
+   - **Personal** user type, for a new app only. Only the Google account that made the app can sign in, so it fits one person with one Google account. You can't change this type later.
+   - **External**, with "Publish app" pressed on the consent screen. Any Google account can sign in. Until Google verifies the app, people see an "unverified app" warning, and at most 100 new people can sign in over the app's whole life.
 6. Open "Credentials", press "Create credentials", and pick "OAuth client ID".
 7. Pick "Web application" as the type.
 8. Leave this page open. You add the return address in step 3 below.
