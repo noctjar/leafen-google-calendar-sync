@@ -114,6 +114,7 @@ func (store *tableStore) All() ([]Row, error) {
 			GoogleLink:     item.Text(columnLink),
 			SyncCheck:      item.Text(columnCheck),
 			UpdatedAt:      item.UpdatedAt,
+			CreatedAt:      item.CreatedAt,
 		})
 	}
 	return rows, nil

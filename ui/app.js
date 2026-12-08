@@ -304,6 +304,7 @@ const GOOD_TO_KNOW = [
     "Events with guests are never moved, because moving would cancel them for the guests. Their Account goes back, and you get a notice. Move those in Google Calendar.",
     "An event you are invited to that shows in two of your calendars is two events in Leafen.",
     "Removing a calendar here stops its sync. Its events stay in Leafen and in Google.",
+    "A duplicated event is a new event in Google, without the guests. The original stays as it is.",
   ]],
   ["Repeating events", [
     "Each meeting of a repeating event is its own event, from 30 days back to 3 months ahead. The next days' meetings come in each day.",

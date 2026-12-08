@@ -30,6 +30,7 @@ The app's page shows this same list, under "Good to know before you start".
 - Changing an event's Account moves it: the app makes a new event in the other calendar and deletes the old one. A moved event gets a new Meet link if it had one.
 - **Events with guests are never moved**, because moving would cancel them for the guests. Their Account goes back, and you get a Leafen notice. Move those in Google Calendar.
 - An event you are invited to that shows in two of your calendars is two events in Leafen, one for each calendar.
+- A duplicated event (⌘D in Leafen) becomes a new event in Google, without the guests and with its own Meet link if "Add Google Meet" is ticked. Changing or cancelling the copy never touches the original.
 - Removing a calendar on the app's page stops its sync. Its events stay in Leafen and in Google. Adding it again picks them up where they were.
 
 ### Repeating events

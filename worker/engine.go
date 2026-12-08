@@ -249,14 +249,27 @@ func (engine *Engine) Run() (Stats, error) {
 	}
 	engine.byGoogle, engine.byID, engine.decided = map[string]*Row{}, map[string]*Row{}, map[string]bool{}
 	engine.seriesRows, engine.oldSeries = map[string][]*Row{}, map[string]bool{}
+	// Oldest rows first, so a row duplicated in Leafen (which copies its
+	// Google ID) loses the event to the row it was copied from.
+	byAge := make([]*Row, len(rows))
 	for index := range rows {
-		row := &rows[index]
+		byAge[index] = &rows[index]
+	}
+	sort.SliceStable(byAge, func(a, b int) bool { return byAge[a].CreatedAt < byAge[b].CreatedAt })
+	for _, row := range byAge {
 		engine.byID[row.ID] = row
-		if row.GoogleID != "" {
-			key, id := engine.linked(row)
-			engine.byGoogle[googleKey(key, id)] = row
-			engine.indexSeries(key, id, row)
+		if row.GoogleID == "" {
+			continue
 		}
+		key, id := engine.linked(row)
+		if engine.byGoogle[googleKey(key, id)] != nil {
+			if err := engine.detach(row); err != nil {
+				return stats, err
+			}
+			continue
+		}
+		engine.byGoogle[googleKey(key, id)] = row
+		engine.indexSeries(key, id, row)
 	}
 	for _, calendar := range engine.Calendars {
 		engine.queueOldSeries(calendar, rows)
@@ -295,6 +308,15 @@ func (engine *Engine) Run() (Stats, error) {
 		return finish(err)
 	}
 	return finish(engine.push(&stats, rows))
+}
+
+// detach unlinks a copy of another row from that row's event, so the push
+// makes it a new event of its own (with its own Meet) and never changes or
+// deletes the original's.
+func (engine *Engine) detach(row *Row) error {
+	row.Values.MeetLink = ""
+	row.GoogleID, row.GoogleLink, row.SyncCheck = "", "", ""
+	return stored(engine.Store.Update(row.ID, &row.Values, "", "", ""))
 }
 
 func (engine *Engine) pull(calendar *CalendarSync, stats *Stats) error {

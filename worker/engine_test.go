@@ -264,8 +264,21 @@ func (store *fakeStore) Add(values Values, googleID, link, check string) (string
 	if store.noMeet {
 		values.Meet, values.MeetLink = false, ""
 	}
-	store.rows[id] = &Row{ID: id, Values: values, GoogleID: googleID, GoogleLink: link, SyncCheck: check, UpdatedAt: store.stamp()}
+	stamp := store.stamp()
+	store.rows[id] = &Row{ID: id, Values: values, GoogleID: googleID, GoogleLink: link, SyncCheck: check, UpdatedAt: stamp, CreatedAt: stamp}
 	return id, nil
+}
+
+// duplicate copies a row with all its cells, as Leafen's Duplicate does.
+func (store *fakeStore) duplicate(rowID string) string {
+	store.nextID++
+	id := fmt.Sprintf("r%03d", store.nextID)
+	copied := *store.rows[rowID]
+	copied.ID = id
+	copied.CreatedAt = store.stamp()
+	copied.UpdatedAt = copied.CreatedAt
+	store.rows[id] = &copied
+	return id
 }
 
 func (store *fakeStore) Update(rowID string, values *Values, googleID, link, check string) error {
@@ -663,6 +676,32 @@ func TestLostGoogleIDIsRelinked(t *testing.T) {
 	}
 	if w.store.rows[id].GoogleID == "" {
 		t.Error("the row was not linked again")
+	}
+}
+
+func TestDuplicatedRowBecomesItsOwnEvent(t *testing.T) {
+	w := newWorld(t)
+	w.google.put(timed("Planning", "2026-12-09T10:00:00-07:00", "2026-12-09T11:00:00-07:00"))
+	w.sync()
+	original := w.store.byName("Planning")
+	cancelled := w.store.duplicate(original.ID)
+	w.store.edit(cancelled, func(v *Values) { v.Status = statusCancelled })
+	renamed := w.store.duplicate(original.ID)
+	w.store.edit(renamed, func(v *Values) { v.Name = "Planning (copy)" })
+	w.sync()
+	w.sync()
+	names := map[string]int{}
+	for _, event := range w.google.live() {
+		names[event.Summary]++
+	}
+	if names["Planning"] != 1 || names["Planning (copy)"] != 1 || len(names) != 2 {
+		t.Errorf("Google has %v, want the original and the renamed copy", names)
+	}
+	if row := w.store.rows[original.ID]; row == nil || row.Values.Name != "Planning" {
+		t.Errorf("the original row is %+v", row)
+	}
+	if w.store.rows[renamed].GoogleID == original.GoogleID {
+		t.Error("the copy still points at the original event")
 	}
 }
 

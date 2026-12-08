@@ -131,6 +131,7 @@ type Row struct {
 	GoogleLink string
 	SyncCheck  string
 	UpdatedAt  string
+	CreatedAt  string
 	// AccountUnknown is the name of an Account option that is none of the
 	// person's calendars (made by hand in Leafen).
 	AccountUnknown string
