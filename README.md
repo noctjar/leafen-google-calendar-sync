@@ -77,7 +77,7 @@ You do these steps one time for the whole server.
 ### 2. Install the app in Leafen
 
 1. In Leafen, go to Settings, then Apps.
-2. Upload `google-calendar-sync-0.4.2.leafenapp` from this repository's [Releases](https://github.com/noctjar/leafen-google-calendar-sync/releases), or build it yourself (see below).
+2. Upload `google-calendar-sync-0.4.3.leafenapp` from this repository's [Releases](https://github.com/noctjar/leafen-google-calendar-sync/releases), or build it yourself (see below).
 3. Read the permission list and approve it.
 4. Pick who may use the app: everyone, or chosen groups and people.
 

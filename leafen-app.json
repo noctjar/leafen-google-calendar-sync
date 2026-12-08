@@ -2,7 +2,7 @@
   "schema": 1,
   "id": "work.vrtsolutions.gcal-sync",
   "slug": "google-calendar-sync",
-  "version": "0.4.2",
+  "version": "0.4.3",
   "minLeafen": "0.7.0",
   "name": {
     "en": "Google Calendar Sync"
